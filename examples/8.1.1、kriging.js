@@ -1,0 +1,80 @@
+/**
+ * Modernized from Cesium-Examples: examples/cesiumEx/8.1.1、kriging.html
+ * Target: latest CesiumJS (async terrain/tileset, baseLayer, WebGL2).
+ * Paste into a page with #map + Cesium loaded, or adapt into your app.
+ *
+ * AUTO-MIGRATED — review await in nested callbacks; confirm primitives.add / zoomTo still run.
+ * External scripts used by original demo:
+ *   - ./turf.min.js
+ *   - ./kriging.js
+ *   - ./rainbowvis.js
+ *   - ./drawKriging.js
+ *   - https://unpkg.com/axios/dist/axios.min.js
+ */
+'use strict';
+
+(async function () {
+const viewer = new Cesium.Viewer('map', {
+            baseLayer: false,
+            baseLayerPicker: false,
+        });
+
+        var xyz = new Cesium.UrlTemplateImageryProvider({
+            "url": 'https://t0.tianditu.gov.cn/img_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=YOUR_TIANDITU_TOKEN'
+        })
+        viewer.imageryLayers.addImageryProvider(xyz)
+
+        axios.get('https://geo.datav.aliyun.com/areas_v3/bound/100000.json')
+            .then((response) => {
+                var polygons = response.data;
+                var points = turf.randomPoint(100, { bbox: [100, 20, 130, 40] })
+                points.features.forEach(element => {
+                    element.properties.temperature = parseInt(Math.random() * 300)
+                });
+                console.log(points)
+                console.log(polygons.features[0].geometry.coordinates[0])
+                let krigingMap = drawKriging(points, polygons.features[0].geometry.coordinates[0], {
+                    "propname": 'temperature',
+                    width: 0.1,
+                    alpha: 0.5
+                });
+            })
+
+        viewer.camera.setView({
+            destination: Cesium.Cartesian3.fromDegrees(100, 30, 4025692.0)
+        });
+
+        // axios.get('./windpoint1.json')
+        // .then((response) => {
+        //     show(response.data.data)
+        // })
+
+        // let obj = {
+        //     type: "FeatureCollection",
+        //     features: []
+        // }
+
+        // function show(arr) {
+        //     arr.forEach(element => {
+        //         let a = {
+        //             "type": "Feature",
+        //             "geometry": {
+        //                 "type": "Point",
+        //                 "coordinates": [element.x, element.y]
+        //             },
+        //             "properties": {
+        //                 "dir": element.dir
+        //             }
+        //         }
+        //         obj.features.push(a)
+        //     });
+        //     console.log(obj)
+        //     let krigingMap = drawKriging(obj, [[[112, 27], [120, 27], [120, 34], [112, 34], [112, 27]]], {
+        //         "propname": 'dir',
+        //         width: 0.1,
+        //         alpha: 0.5
+        //     });
+        // }
+})().catch(function (err) {
+  console.error(err);
+});

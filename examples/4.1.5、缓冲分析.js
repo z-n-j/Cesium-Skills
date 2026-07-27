@@ -1,0 +1,80 @@
+/**
+ * Modernized from Cesium-Examples: examples/cesiumEx/4.1.5、缓冲分析.html
+ * Target: latest CesiumJS (async terrain/tileset, baseLayer, WebGL2).
+ * Paste into a page with #map + Cesium loaded, or adapt into your app.
+ *
+ * AUTO-MIGRATED — review await in nested callbacks; confirm primitives.add / zoomTo still run.
+ * External scripts used by original demo:
+ *   - ./turf.min.js
+ *   - ./lodash.min.js
+ */
+'use strict';
+
+(async function () {
+let aaa
+        const viewer = new Cesium.Viewer('map', {
+            baseLayer: false,
+            baseLayerPicker: false,
+        });
+
+        var xyz = new Cesium.UrlTemplateImageryProvider({
+            "url": 'https://t0.tianditu.gov.cn/img_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=YOUR_TIANDITU_TOKEN'
+        })
+        viewer.imageryLayers.addImageryProvider(xyz)
+        // 开启帧率
+        viewer.scene.debugShowFramesPerSecond = true;
+        // 深度监测
+        viewer.scene.globe.depthTestAgainstTerrain = true;
+
+        viewer.camera.setView({
+            destination: Cesium.Cartesian3.fromDegrees(98.71707797694049, 27.677299704639537, 60000.0)
+        });
+
+        // 点缓冲
+        var point = turf.point([98.71707797694049, 27.677299704639537]);
+        var buffered = turf.buffer(point, 2, { units: 'kilometers' });
+        var pointBufferJson = buffered.geometry.coordinates[0];
+        console.log(pointBufferJson)
+        viewer.entities.add({
+            name: "最简单的贴地面",
+            polygon: {                                    // lodash把二维数组压成一维数组
+                hierarchy: Cesium.Cartesian3.fromDegreesArray(_.flatten(pointBufferJson)),
+                material: Cesium.Color.RED.withAlpha(0.5),
+            },
+        });
+
+        // 贴地线
+        var hello = viewer.entities.add({
+            name: 'hello world',
+            polyline: {
+                positions: Cesium.Cartesian3.fromDegreesArray([98.676842346815, 27.571578111198868,
+                    98.86252156624968, 27.77444519911974,
+                    98.76756234288729, 27.800244194152533]),
+                width: 3,
+                material: Cesium.Color.RED,
+                clampToGround: true,//贴地画线
+            }
+        });
+
+        // 线缓冲1
+        var line = turf.lineString([[98.676842346815, 27.571578111198868], [98.86252156624968, 27.77444519911974], [98.76756234288729, 27.800244194152533]]);
+        var buffered = turf.buffer(line, 0.5, { units: 'kilometers' });
+        var pointBufferJson = buffered.geometry.coordinates[0];
+        viewer.entities.add({
+            polygon: {
+                hierarchy: Cesium.Cartesian3.fromDegreesArray(_.flatten(pointBufferJson)),
+                material: Cesium.Color.BLUE.withAlpha(0.5),
+            },
+        });
+        // 线缓冲2
+        var buffered2 = turf.buffer(line, 0.7, { units: 'kilometers' });
+        var pointBufferJson = buffered2.geometry.coordinates[0];
+        viewer.entities.add({
+            polygon: {
+                hierarchy: Cesium.Cartesian3.fromDegreesArray(_.flatten(pointBufferJson)),
+                material: Cesium.Color.YELLOW.withAlpha(0.5),
+            },
+        });
+})().catch(function (err) {
+  console.error(err);
+});

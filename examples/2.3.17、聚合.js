@@ -1,0 +1,209 @@
+/**
+ * Modernized from Cesium-Examples: examples/cesiumEx/2.3.17、聚合.html
+ * Target: latest CesiumJS (async terrain/tileset, baseLayer, WebGL2).
+ * Paste into a page with #map + Cesium loaded, or adapt into your app.
+ *
+ * AUTO-MIGRATED — review await in nested callbacks; confirm primitives.add / zoomTo still run.
+ *
+ */
+'use strict';
+
+(async function () {
+const viewer = new Cesium.Viewer('map', {
+            baseLayer: false,
+            baseLayerPicker: false,
+        });
+
+        var xyz = new Cesium.UrlTemplateImageryProvider({
+            "url": 'https://t0.tianditu.gov.cn/img_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=YOUR_TIANDITU_TOKEN'
+        })
+        viewer.imageryLayers.addImageryProvider(xyz)
+      viewer.scene.debugShowFramesPerSecond = true;
+      //viewer.scene.globe.depthTestAgainstTerrain = true;
+
+      class pointCluster {
+        constructor(opt) {
+          this.options = {
+            dataOrUrl: "",
+            pixelRange: 15,
+            enabled: true,
+            colorArr: [
+              {
+                num: 1,
+                size: 48,
+                color: "#e6a23cbb",
+              },
+            ],
+            img: "",
+          };
+          this.options = Object.assign(this.options, opt);
+          this.viewer = opt.viewer;
+          this.dataSources = null;
+          this.clustericon = {};
+          if (this.options.dataOrUrl && this.options.dataOrUrl != "") {
+            this.loadjson();
+          }
+        }
+        loadjson() {
+          var this_ = this;
+          new Cesium.GeoJsonDataSource()
+            .load(this_.options.dataOrUrl)
+            .then((geoJsonDataSource) => {
+              this_.showcluster(geoJsonDataSource);
+            });
+        }
+        showcluster(geoJsonDataSource) {
+          var this_ = this;
+          this.dataSources = geoJsonDataSource;
+          this.viewer.dataSources.add(this.dataSources);
+
+          var pixelRange = this.options.pixelRange;
+          var minimumClusterSize = 1;
+          var enabled = this.options.enabled;
+          //开启聚合
+          this.dataSources.clustering.enabled = enabled;
+          this.dataSources.clustering.pixelRange = pixelRange;
+          this.dataSources.clustering.minimumClusterSize = minimumClusterSize;
+
+          var removeListener;
+          //聚合
+          function customStyle() {
+            if (Cesium.defined(removeListener)) {
+              removeListener();
+              removeListener = undefined;
+            } else {
+              removeListener =
+                this_.dataSources.clustering.clusterEvent.addEventListener(
+                  function (clusteredEntities, cluster) {
+                    cluster.label.show = false;
+                    cluster.billboard.show = true;
+                    cluster.billboard.id = cluster.label.id;
+                    cluster.billboard.verticalOrigin =
+                      Cesium.VerticalOrigin.CENTER;
+
+                    var xx = -1;
+                    for (var i = 0; i < this_.options.colorArr.length; i++) {
+                      if (
+                        clusteredEntities.length > this_.options.colorArr[i].num
+                      ) {
+                        xx = i;
+                      }
+                    }
+                    if (xx == -1) {
+                      cluster.billboard.image = this_.options.img;
+                    } else {
+                      cluster.billboard.image = this_.drawImage(
+                        clusteredEntities.length,
+                        this_.options.colorArr[xx].size,
+                        this_.options.colorArr[xx].color
+                      );
+                    }
+                  }
+                );
+            }
+
+            // force a re-cluster with the new styling
+            var pixelRange = this_.dataSources.clustering.pixelRange;
+            this_.dataSources.clustering.pixelRange = 0;
+            this_.dataSources.clustering.pixelRange = pixelRange;
+          }
+          customStyle();
+        }
+
+        drawImage(text, size, color) {
+          if (this.clustericon[text + "_" + size + "_" + color]) {
+            return this.clustericon[text + "_" + size + "_" + color];
+          }
+          var canvas = document.createElement("canvas");
+          canvas.height = size;
+          canvas.width = size;
+          var ctx = canvas.getContext("2d");
+          //画圈
+          ctx.beginPath();
+          ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2, true);
+          ctx.fillStyle = color;
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.font = "16px bold 楷体";
+          ctx.fillStyle = "#ffffff";
+          var tx = (size - (text + "").length * 9) / 2;
+          ctx.fillText(text, tx, size / 2 + 6);
+          var canvasdataurl = canvas.toDataURL();
+          this.clustericon[text + "_" + size + "_" + color] = canvasdataurl;
+          return canvasdataurl;
+        }
+        remove() {
+          this.viewer.dataSources.remove(this.dataSources);
+          this.dataSources = null;
+          this.clustericon = {};
+        }
+      }
+
+      function randomPointsWithinBbox(xmin, xmax, ymin, ymax, num, type) {
+        if (type && type == "geojson") {
+          var points = {
+            type: "FeatureCollection",
+            features: [],
+          };
+          for (var i = 0; i < num; i++) {
+            var point = {
+              type: "Feature",
+              properties: {
+                value: parseInt(Math.random() * 10000000),
+              },
+              geometry: {
+                type: "Point",
+                coordinates: [
+                  Math.random() * (xmax - xmin) + xmin,
+                  Math.random() * (ymax - ymin) + ymin,
+                ],
+              },
+            };
+            points.features.push(point);
+          }
+          return points;
+        } else {
+          var points = [];
+          for (var i = 0; i < num; i++) {
+            var point = {
+              x: Math.random() * (xmax - xmin) + xmin,
+              y: Math.random() * (ymax - ymin) + ymin,
+            };
+            points.push(point);
+          }
+          return points;
+        }
+      }
+      var results = randomPointsWithinBbox(-120, -90, 25, 40, 10000, "geojson");
+      var clu = new pointCluster({
+        viewer: viewer,
+        dataOrUrl: results,
+        pixelRange: 20,
+        colorArr: [
+          {
+            num: 1,
+            size: 30,
+            color: "#1c86d1cc",
+          },
+          {
+            num: 50,
+            size: 32,
+            color: "#67c23acc",
+          },
+          {
+            num: 100,
+            size: 34,
+            color: "#f56c6ccc",
+          },
+          {
+            num: 200,
+            size: 36,
+            color: "#e6a23ccc",
+          },
+        ],
+        img: "./marker6.png",
+      });
+})().catch(function (err) {
+  console.error(err);
+});

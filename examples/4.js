@@ -1,0 +1,103 @@
+/**
+ * Modernized from Cesium-Examples: examples/cesiumEx/4.html
+ * Target: latest CesiumJS (async terrain/tileset, baseLayer, WebGL2).
+ * Paste into a page with #map + Cesium loaded, or adapt into your app.
+ *
+ * AUTO-MIGRATED — review await in nested callbacks; confirm primitives.add / zoomTo still run.
+ * External scripts used by original demo:
+ *   - ./../libs/dat-gui/0.7.6/dat.gui.min.js
+ *   - ./latlng.js
+ */
+'use strict';
+
+(async function () {
+const viewer = new Cesium.Viewer('map', {
+            baseLayer: false,
+            baseLayerPicker: false,
+        });
+
+        var xyz = new Cesium.UrlTemplateImageryProvider({
+            "url": 'https://t0.tianditu.gov.cn/img_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=YOUR_TIANDITU_TOKEN'
+        })
+        viewer.imageryLayers.addImageryProvider(xyz)
+        viewer.scene.debugShowFramesPerSecond = true;
+
+        // http://cesium.xin/cesium/cn/Documentation1.95/CylinderGraphics.html#.ConstructorOptions
+        let cylinderEntityl;
+        const gui = new dat.GUI();
+        gui.domElement.style = 'position:absolute;top:10px;left:10px;'
+
+        const obj = {
+            x: 120,
+            y: 30,
+            z: 1000,
+            heading: 0,
+            pitch: 0,
+            roll: 0,
+        };
+        gui.add(obj, 'x', -180, 180).name('经度').onChange(function (value) {
+            updateEntity();
+        });
+        gui.add(obj, 'y', -90, 90).name('纬度').onChange(function (value) {
+            updateEntity();
+        });
+        gui.add(obj, 'z', 100, 10000).name('高度').onChange(function (value) {
+            updateEntity();
+        });
+        gui.add(obj, 'heading', 0, 360).name('偏航角-水平').onChange(function (value) {
+            updateEntity();
+        });
+        gui.add(obj, 'pitch', 0, 360).name('俯仰角-上下').onChange(function (value) {
+            updateEntity();
+        });
+        gui.add(obj, 'roll', 0, 360).name('翻滚角-侧向').onChange(function (value) {
+            updateEntity();
+        });
+
+        function updateEntity() {
+            // console.log(obj)
+            var position = Cesium.Cartesian3.fromDegrees(obj.x, obj.y, obj.z);
+            var heading = Cesium.Math.toRadians(obj.heading);
+            var pitch = Cesium.Math.toRadians(obj.pitch);
+            var roll = Cesium.Math.toRadians(obj.roll);
+
+            var hpr = new Cesium.HeadingPitchRoll(heading, pitch, roll);
+            var orientation = Cesium.Transforms.headingPitchRollQuaternion(
+                position,
+                hpr
+            );
+            cylinderEntity.position = position;
+            cylinderEntity.orientation = orientation;
+            viewer.flyTo(viewer.entities)
+        }
+
+        addEntity();
+
+        function addEntity() {
+
+            var position = Cesium.Cartesian3.fromDegrees(obj.x, obj.y, obj.z);
+            var heading = Cesium.Math.toRadians(obj.heading);
+            var pitch = Cesium.Math.toRadians(obj.pitch);
+            var roll = Cesium.Math.toRadians(obj.roll);
+
+            var hpr = new Cesium.HeadingPitchRoll(heading, pitch, roll);
+            var orientation = Cesium.Transforms.headingPitchRollQuaternion(
+                position,
+                hpr
+            );
+            cylinderEntity = new Cesium.Entity({
+                position: position,
+                orientation: orientation,
+                model: {
+                    uri: './feiji.glb',
+                    scale: 5,
+                   
+                }
+            })
+            viewer.entities.add(cylinderEntity);
+
+            viewer.flyTo(viewer.entities)
+        }
+})().catch(function (err) {
+  console.error(err);
+});
