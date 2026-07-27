@@ -1,5 +1,5 @@
 ---
-name: cesium-modern
+name: cesium-skills
 description: >-
   Writes native CesiumJS demos for the latest stable Cesium API (async terrain,
   3D Tiles, imagery, WebGL2 shaders/effects). Use when creating or migrating
@@ -8,7 +8,7 @@ description: >-
   break. Do not use for non-Cesium GIS or mars3d/SuperMap wrappers.
 ---
 
-# Cesium Modern (native, latest API)
+# Cesium Skills (native, latest API)
 
 Generate **native CesiumJS** code aligned with the [official ref-doc](https://cesium.com/learn/cesiumjs/ref-doc/).
 
