@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cesium Skills 中心</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f8fb;
+      --surface: #ffffff;
+      --ink: #1a1d24;
+      --muted: #6b7280;
+      --line: #e8ebf0;
+      --accent: #1f6feb;
+      --accent-soft: rgba(31, 111, 235, 0.08);
+      --shadow: 0 12px 40px rgba(26, 40, 70, 0.08);
+      --font: "Manrope", "Noto Sans SC", system-ui, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font);
+      background:
+        radial-gradient(900px 520px at 88% 8%, rgba(120, 160, 255, 0.22), transparent 58%),
+        radial-gradient(700px 420px at 8% 0%, rgba(31, 111, 235, 0.06), transparent 50%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(247, 248, 251, 0.82);
+      border-bottom: 1px solid transparent;
+    }
+
+    .topbar-inner {
+      width: min(1120px, calc(100% - 2.5rem));
+      margin: 0 auto;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .logo-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: linear-gradient(145deg, #3b82f6, #1d4ed8);
+      box-shadow: 0 6px 16px rgba(31, 111, 235, 0.35);
+      position: relative;
+    }
+
+    .logo-mark::after {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      border-radius: 50%;
+      border-top-color: transparent;
+      transform: rotate(-35deg);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .nav a {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      transition: 0.2s ease;
+    }
+
+    .nav a:hover { color: var(--ink); }
+    .nav a.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .lang-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0.45rem 0.9rem;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .lang-btn:hover {
+      border-color: rgba(31, 111, 235, 0.35);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .lang-btn svg { color: var(--muted); }
+    .lang-btn:hover svg { color: var(--accent); }
+
+    main {
+      width: min(920px, calc(100% - 2.5rem));
+      margin: 0 auto;
+      padding: 4.5rem 0 5rem;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 3.75rem;
+      animation: rise 0.7s ease both;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.4rem, 6vw, 3.6rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: var(--accent);
+      line-height: 1.15;
+      margin-bottom: 1rem;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: clamp(1rem, 2.2vw, 1.15rem);
+      max-width: 36rem;
+      margin: 0 auto 2rem;
+    }
+
+    .search {
+      width: min(560px, 100%);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0.85rem 1.25rem;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search:focus-within {
+      border-color: rgba(31, 111, 235, 0.45);
+      box-shadow: 0 12px 40px rgba(31, 111, 235, 0.12);
+    }
+
+    .search svg {
+      flex: 0 0 auto;
+      color: #9ca3af;
+    }
+
+    .search input {
+      flex: 1;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      font: inherit;
+      font-size: 1rem;
+      color: var(--ink);
+    }
+
+    .search input::placeholder { color: #b0b7c3; }
+
+    .section-head {
+      margin-bottom: 1.25rem;
+      animation: rise 0.75s ease both;
+      animation-delay: 0.08s;
+    }
+
+    .section-head h2 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.35rem;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(232, 235, 240, 0.9);
+      padding: 1.35rem;
+      animation: rise 0.8s ease both;
+      animation-delay: 0.14s;
+    }
+
+    .mode-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem;
+      background: #f1f3f7;
+      border-radius: 14px;
+      padding: 0.35rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .mode-toggle button {
+      border: 0;
+      background: transparent;
+      font: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--muted);
+      padding: 0.85rem 1rem;
+      border-radius: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: 0.2s ease;
+    }
+
+    .mode-toggle button.active {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 4px 14px rgba(26, 40, 70, 0.08);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .panel-label {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 0.85rem;
+    }
+
+    .copy-box {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: #f6f8fb;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 0.95rem 1rem;
+    }
+
+    .copy-box code {
+      flex: 1;
+      font-family: var(--mono);
+      font-size: 0.86rem;
+      color: var(--ink);
+      word-break: break-all;
+      line-height: 1.5;
+    }
+
+    .copy-btn {
+      flex: 0 0 auto;
+      width: 38px;
+      height: 38px;
+      border: 0;
+      border-radius: 10px;
+      background: #fff;
+      color: var(--muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      transition: 0.2s ease;
+    }
+
+    .copy-btn:hover { color: var(--accent); }
+    .copy-btn.ok { color: #059669; }
+
+    .tool-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin: 1.15rem 0 0.9rem;
+    }
+
+    .tool-tabs button {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--muted);
+      font: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .tool-tabs button.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .path-block {
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 14px;
+      padding: 1rem 1.1rem;
+      line-height: 1.7;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      margin-bottom: 0.9rem;
+    }
+
+    .steps {
+      padding-left: 1.2rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .steps li { margin: 0.4rem 0; }
+    .steps strong { color: var(--ink); font-weight: 700; }
+
+    .hint {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: #1e3a8a;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .features {
+      margin-top: 2.75rem;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      animation: rise 0.85s ease both;
+      animation-delay: 0.2s;
+    }
+
+    .feature {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 1.25rem 1.2rem;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .feature:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+    }
+
+    .feature h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 0.4rem;
+    }
+
+    .feature p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    footer {
+      width: min(920px, calc(100% - 2.5rem));
+      margin: 0 auto 2.5rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 760px) {
+      .nav { display: none; }
+      main { padding-top: 3rem; }
+      .features { grid-template-columns: 1fr; }
+      .mode-toggle { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="logo" href="#">
+        <span class="logo-mark" aria-hidden="true"></span>
+        Cesium Skills
+      </a>
+      <nav class="nav">
+        <a class="active" href="#" data-i18n="nav.home">首页</a>
+        <a href="https://github.com/CesiumGS/cesiumjs-skills" target="_blank" rel="noopener" data-i18n="nav.official">官方仓库</a>
+        <a href="https://github.com/jiawanlong/Cesium-Skills" target="_blank" rel="noopener" data-i18n="nav.community">社区仓库</a>
+      </nav>
+      <div class="top-actions">
+        <button type="button" class="lang-btn" id="lang-btn" aria-label="Switch language">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M3 12h18M12 3c2.5 2.8 3.8 5.8 3.8 9s-1.3 6.2-3.8 9c-2.5-2.8-3.8-5.8-3.8-9S9.5 5.8 12 3z"></path>
+          </svg>
+          <span id="lang-label">中文</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1 data-i18n="hero.title">Cesium Skills 中心</h1>
+      <p data-i18n="hero.sub">一站式获取 &amp; 安装社区版 Cesium AI Skills，贴合国内场景，开箱即用</p>
+      <label class="search" for="q">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M20 20l-3.5-3.5"></path>
+        </svg>
+        <input id="q" type="search" data-i18n-placeholder="hero.search" placeholder="搜索技能… 例如 安装、天地图、迁移" autocomplete="off" />
+      </label>
+    </section>
+
+    <div class="section-head" id="quickstart">
+      <h2 data-i18n="quick.title">快速开始</h2>
+      <p data-i18n="quick.sub">选择你的使用方式，复制说明后继续完成接入</p>
+    </div>
+
+    <section class="card">
+      <div class="mode-toggle" role="tablist">
+        <button type="button" class="active" data-mode="agent" role="tab" aria-selected="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="8" width="14" height="10" rx="2"/><circle cx="9" cy="13" r="1.2"/><circle cx="15" cy="13" r="1.2"/><path d="M9 4h6M12 4v4"/></svg>
+          <span data-i18n="mode.agent">我是 Agent</span>
+        </button>
+        <button type="button" data-mode="human" role="tab" aria-selected="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 19c1.5-3.5 4-5 7-5s5.5 1.5 7 5"/></svg>
+          <span data-i18n="mode.human">我是 Human</span>
+        </button>
+      </div>
+
+      <div class="panel active" id="mode-agent" role="tabpanel">
+        <p class="panel-label" data-i18n="agent.label">发送提示词给你的 Agent，让它帮你安装社区版 Cesium Skills</p>
+        <div class="copy-box">
+          <code id="agent-prompt"></code>
+          <button type="button" class="copy-btn" data-copy="agent-prompt" data-i18n-title="copy" title="复制" aria-label="复制提示词">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="panel" id="mode-human" role="tabpanel">
+        <p class="panel-label" data-i18n="human.label">按工具复制路径，将仓库内容放到 skills 目录后重启或新开对话</p>
+        <div class="tool-tabs" role="tablist">
+          <button type="button" class="active" data-tool="cursor">Cursor</button>
+          <button type="button" data-tool="claude">Claude</button>
+          <button type="button" data-tool="codex">Codex</button>
+        </div>
+
+        <div class="panel active" id="tool-cursor">
+          <div class="path-block" data-i18n-html="path.cursor"></div>
+          <ol class="steps">
+            <li data-i18n-html="steps.cursor.1"></li>
+            <li data-i18n-html="steps.cursor.2"></li>
+            <li data-i18n-html="steps.cursor.3"></li>
+            <li data-i18n-html="steps.cursor.4"></li>
+          </ol>
+        </div>
+
+        <div class="panel" id="tool-claude">
+          <div class="path-block" data-i18n-html="path.claude"></div>
+          <ol class="steps">
+            <li data-i18n-html="steps.claude.1"></li>
+            <li data-i18n-html="steps.claude.2"></li>
+            <li data-i18n-html="steps.claude.3"></li>
+          </ol>
+        </div>
+
+        <div class="panel" id="tool-codex">
+          <div class="path-block" data-i18n-html="path.codex"></div>
+          <ol class="steps">
+            <li data-i18n-html="steps.codex.1"></li>
+            <li data-i18n-html="steps.codex.2"></li>
+            <li data-i18n-html="steps.codex.3"></li>
+          </ol>
+        </div>
+
+        <div class="copy-box" style="margin-top:1rem">
+          <code id="repo-url">https://github.com/jiawanlong/Cesium-Skills</code>
+          <button type="button" class="copy-btn" data-copy="repo-url" data-i18n-title="copy" title="复制" aria-label="复制仓库地址">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+          </button>
+        </div>
+        <p class="hint" data-i18n="human.hint">可与官方 CesiumGS/cesiumjs-skills 叠加：官方管 API 规范，社区管国内场景与落地示例。</p>
+      </div>
+    </section>
+
+    <section class="features" id="features">
+      <article class="feature" data-keys="中国 国内 天地图 场景 china domestic tianditu">
+        <h3 data-i18n="f1.t">贴合国内场景</h3>
+        <p data-i18n="f1.d">按中国项目习惯组织，默认国内底图与业务语境，不先绕国际默认方案。</p>
+      </article>
+      <article class="feature" data-keys="示例 demo 落地 example">
+        <h3 data-i18n="f2.t">示例驱动生成</h3>
+        <p data-i18n="f2.d">复杂需求先对照现成 demo 再写代码，减少空谈和跑不起来的半成品。</p>
+      </article>
+      <article class="feature" data-keys="迁移 升级 旧版 migration upgrade">
+        <h3 data-i18n="f3.t">迁移更友好</h3>
+        <p data-i18n="f3.d">旧写法升级有明确对照，适合国内大量遗留教程与项目。</p>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <p>
+      <a href="https://github.com/jiawanlong/Cesium-Skills" target="_blank" rel="noopener" data-i18n="footer.community">社区仓库</a>
+      ·
+      <a href="https://github.com/CesiumGS/cesiumjs-skills" target="_blank" rel="noopener" data-i18n="footer.official">官方 Skills</a>
+      · <span data-i18n="footer.cta">欢迎共建</span>
+    </p>
+  </footer>
+
+  <script>
+    const i18n = {
+      zh: {
+        "doc.title": "Cesium Skills 中心",
+        "lang.label": "中文",
+        "nav.home": "首页",
+        "nav.official": "官方仓库",
+        "nav.community": "社区仓库",
+        "hero.title": "Cesium Skills 中心",
+        "hero.sub": "一站式获取 & 安装社区版 Cesium AI Skills，贴合国内场景，开箱即用",
+        "hero.search": "搜索技能… 例如 安装、天地图、迁移",
+        "quick.title": "快速开始",
+        "quick.sub": "选择你的使用方式，复制说明后继续完成接入",
+        "mode.agent": "我是 Agent",
+        "mode.human": "我是 Human",
+        "agent.label": "发送提示词给你的 Agent，让它帮你安装社区版 Cesium Skills",
+        "agent.prompt": "请帮我安装社区版 Cesium Skills：从 https://github.com/jiawanlong/Cesium-Skills 获取，复制到当前工具的 skills 目录，目录名必须是 cesium-skills，并确保存在 SKILL.md。完成后告诉我如何在对话里启用。",
+        "human.label": "按工具复制路径，将仓库内容放到 skills 目录后重启或新开对话",
+        "path.cursor": "项目级：your-project/.cursor/skills/cesium-skills/\n个人级：~/.cursor/skills/cesium-skills/",
+        "path.claude": "项目级：your-project/.claude/skills/cesium-skills/\n个人级：~/.claude/skills/cesium-skills/",
+        "path.codex": "项目级：your-project/.agents/skills/cesium-skills/\n个人级：~/.agents/skills/ 或 ~/.codex/skills/",
+        "steps.cursor.1": "打开仓库 <strong>jiawanlong/Cesium-Skills</strong>，Clone 或下载",
+        "steps.cursor.2": "复制到上方路径，目录名必须是 <strong>cesium-skills</strong>",
+        "steps.cursor.3": "确认存在 <strong>SKILL.md</strong>（不要多套一层目录）",
+        "steps.cursor.4": "新开对话，说「用 cesium-skills」",
+        "steps.claude.1": "Clone 或下载仓库",
+        "steps.claude.2": "复制到上方路径，保证有 <strong>SKILL.md</strong>",
+        "steps.claude.3": "新开对话或使用 skills 命令启用 <strong>cesium-skills</strong>",
+        "steps.codex.1": "Clone 或下载仓库",
+        "steps.codex.2": "复制到上方路径之一",
+        "steps.codex.3": "提 Cesium 需求时可自动触发，或显式指定 cesium-skills",
+        "human.hint": "可与官方 CesiumGS/cesiumjs-skills 叠加：官方管 API 规范，社区管国内场景与落地示例。",
+        "f1.t": "贴合国内场景",
+        "f1.d": "按中国项目习惯组织，默认国内底图与业务语境，不先绕国际默认方案。",
+        "f2.t": "示例驱动生成",
+        "f2.d": "复杂需求先对照现成 demo 再写代码，减少空谈和跑不起来的半成品。",
+        "f3.t": "迁移更友好",
+        "f3.d": "旧写法升级有明确对照，适合国内大量遗留教程与项目。",
+        "footer.community": "社区仓库",
+        "footer.official": "官方 Skills",
+        "footer.cta": "欢迎共建",
+        "copy": "复制",
+      },
+      en: {
+        "doc.title": "Cesium Skills Hub",
+        "lang.label": "EN",
+        "nav.home": "Home",
+        "nav.official": "Official Repo",
+        "nav.community": "Community Repo",
+        "hero.title": "Cesium Skills Hub",
+        "hero.sub": "Get & install the community Cesium AI Skills in one place — China-ready, out of the box",
+        "hero.search": "Search skills… e.g. install, imagery, migration",
+        "quick.title": "Quick Start",
+        "quick.sub": "Pick how you use it, copy the instructions, then finish setup",
+        "mode.agent": "I'm an Agent",
+        "mode.human": "I'm a Human",
+        "agent.label": "Send this prompt to your Agent to install community Cesium Skills",
+        "agent.prompt": "Please install the community Cesium Skills from https://github.com/jiawanlong/Cesium-Skills. Copy it into this tool's skills directory as cesium-skills and ensure SKILL.md exists. Then tell me how to enable it in chat.",
+        "human.label": "Copy the path for your tool, place the repo into the skills folder, then restart or start a new chat",
+        "path.cursor": "Project: your-project/.cursor/skills/cesium-skills/\nUser: ~/.cursor/skills/cesium-skills/",
+        "path.claude": "Project: your-project/.claude/skills/cesium-skills/\nUser: ~/.claude/skills/cesium-skills/",
+        "path.codex": "Project: your-project/.agents/skills/cesium-skills/\nUser: ~/.agents/skills/ or ~/.codex/skills/",
+        "steps.cursor.1": "Open <strong>jiawanlong/Cesium-Skills</strong>, clone or download",
+        "steps.cursor.2": "Copy into the path above; folder name must be <strong>cesium-skills</strong>",
+        "steps.cursor.3": "Confirm <strong>SKILL.md</strong> exists (no extra nesting)",
+        "steps.cursor.4": "Start a new chat and say “use cesium-skills”",
+        "steps.claude.1": "Clone or download the repo",
+        "steps.claude.2": "Copy into the path above with <strong>SKILL.md</strong> present",
+        "steps.claude.3": "Start a new chat or use skills commands to enable <strong>cesium-skills</strong>",
+        "steps.codex.1": "Clone or download the repo",
+        "steps.codex.2": "Copy into one of the paths above",
+        "steps.codex.3": "Cesium requests may trigger it, or specify cesium-skills explicitly",
+        "human.hint": "Works alongside official CesiumGS/cesiumjs-skills: official for API correctness, community for China scenarios and runnable demos.",
+        "f1.t": "China-ready scenarios",
+        "f1.d": "Organized for domestic projects — local basemaps and business context by default.",
+        "f2.t": "Example-driven",
+        "f2.d": "Non-trivial features start from real demos, fewer hollow “looks right” snippets.",
+        "f3.t": "Migration friendly",
+        "f3.d": "Clear upgrade paths for legacy tutorials and older Cesium demos.",
+        "footer.community": "Community",
+        "footer.official": "Official Skills",
+        "footer.cta": "Contributions welcome",
+        "copy": "Copy",
+      },
+    };
+
+    let lang = localStorage.getItem("cesium-skills-lang") || "zh";
+
+    function t(key) {
+      return (i18n[lang] && i18n[lang][key]) || i18n.zh[key] || key;
+    }
+
+    function applyLang() {
+      document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+      document.title = t("doc.title");
+      document.getElementById("lang-label").textContent = t("lang.label");
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        el.textContent = t(el.dataset.i18n);
+      });
+      document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+        el.innerHTML = t(el.dataset.i18nHtml);
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+        el.placeholder = t(el.dataset.i18nPlaceholder);
+      });
+      document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+        el.title = t(el.dataset.i18nTitle);
+      });
+
+      document.getElementById("agent-prompt").textContent = t("agent.prompt");
+      localStorage.setItem("cesium-skills-lang", lang);
+    }
+
+    document.getElementById("lang-btn").addEventListener("click", () => {
+      lang = lang === "zh" ? "en" : "zh";
+      applyLang();
+    });
+
+    applyLang();
+
+    const modeBtns = document.querySelectorAll(".mode-toggle button");
+    const modeAgent = document.getElementById("mode-agent");
+    const modeHuman = document.getElementById("mode-human");
+
+    modeBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        modeBtns.forEach((b) => {
+          b.classList.toggle("active", b === btn);
+          b.setAttribute("aria-selected", b === btn ? "true" : "false");
+        });
+        const isAgent = btn.dataset.mode === "agent";
+        modeAgent.classList.toggle("active", isAgent);
+        modeHuman.classList.toggle("active", !isAgent);
+      });
+    });
+
+    const toolBtns = document.querySelectorAll(".tool-tabs button");
+    const toolPanels = {
+      cursor: document.getElementById("tool-cursor"),
+      claude: document.getElementById("tool-claude"),
+      codex: document.getElementById("tool-codex"),
+    };
+
+    toolBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        toolBtns.forEach((b) => b.classList.toggle("active", b === btn));
+        Object.entries(toolPanels).forEach(([id, el]) => {
+          el.classList.toggle("active", id === btn.dataset.tool);
+        });
+      });
+    });
+
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const el = document.getElementById(btn.dataset.copy);
+        try {
+          await navigator.clipboard.writeText(el.textContent.trim());
+          btn.classList.add("ok");
+          setTimeout(() => btn.classList.remove("ok"), 1200);
+        } catch (_) {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+      });
+    });
+
+    const search = document.getElementById("q");
+    const features = document.querySelectorAll(".feature");
+    search.addEventListener("input", () => {
+      const q = search.value.trim().toLowerCase();
+      if (!q) {
+        features.forEach((f) => (f.style.display = ""));
+        return;
+      }
+      if (q.includes("安装") || q.includes("install")) {
+        document.getElementById("quickstart").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      features.forEach((f) => {
+        const hay = (f.dataset.keys + " " + f.textContent).toLowerCase();
+        f.style.display = hay.includes(q) ? "" : "none";
+      });
+    });
+  </script>
+</body>
+</html>
