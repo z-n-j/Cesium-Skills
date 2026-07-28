@@ -6,6 +6,8 @@ An Agent Skill for **native CesiumJS 1.142** examples.
 
 Works with Cursor, Codex, Claude, and other Agent Skills–compatible tools. Helps generate Viewer, imagery, terrain, 3D Tiles, materials, and effects using native `Cesium.*` APIs.
 
+**Website:** [https://jiawanlong.github.io/Cesium-Skills/](https://jiawanlong.github.io/Cesium-Skills/) — one-stop hub to get & install community Cesium Skills.
+
 Upstream examples: [Cesium-Examples](https://github.com/jiawanlong/Cesium-Examples) · Docs: [CesiumJS RefDoc](https://cesium.com/learn/cesiumjs/ref-doc/)
 
 ---
@@ -53,6 +55,7 @@ Restart the tool or start a new chat after copying. Usage:
 
 ## Links
 
+- **Website:** [https://jiawanlong.github.io/Cesium-Skills/](https://jiawanlong.github.io/Cesium-Skills/)
 - [Cesium-Examples](https://github.com/jiawanlong/Cesium-Examples)
 - [CesiumJS docs](https://cesium.com/learn/cesiumjs/ref-doc/)
 - [Cursor Skills](https://cursor.com/docs)
@@ -74,6 +77,8 @@ Example logic is adapted from [Cesium-Examples](https://github.com/jiawanlong/Ce
 基于 **最新 CesiumJS 1.142** 的原生 Cesium 示例 Skill。
 
 适用于 Cursor、Codex、Claude 等支持 Agent Skills 的工具：生成 Viewer、影像、地形、3D Tiles、材质与特效等原生 `Cesium.*` 代码。
+
+**站点：** [https://jiawanlong.github.io/Cesium-Skills/](https://jiawanlong.github.io/Cesium-Skills/) — 一站式获取 & 安装社区版 Cesium Skills。
 
 上游示例：[Cesium-Examples](https://github.com/jiawanlong/Cesium-Examples) · 官方文档：[CesiumJS RefDoc](https://cesium.com/learn/cesiumjs/ref-doc/)
 
@@ -122,6 +127,7 @@ Cesium-Skills/
 
 ## 相关链接
 
+- **站点：** [https://jiawanlong.github.io/Cesium-Skills/](https://jiawanlong.github.io/Cesium-Skills/)
 - [Cesium-Examples](https://github.com/jiawanlong/Cesium-Examples)
 - [CesiumJS 文档](https://cesium.com/learn/cesiumjs/ref-doc/)
 - [Cursor Skills](https://cursor.com/docs)
