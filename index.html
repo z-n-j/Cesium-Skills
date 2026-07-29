@@ -69,20 +69,9 @@
     .logo-mark {
       width: 28px;
       height: 28px;
-      border-radius: 9px;
-      background: linear-gradient(145deg, #3b82f6, #1d4ed8);
-      box-shadow: 0 6px 16px rgba(31, 111, 235, 0.35);
-      position: relative;
-    }
-
-    .logo-mark::after {
-      content: "";
-      position: absolute;
-      inset: 7px;
-      border: 2px solid rgba(255, 255, 255, 0.9);
-      border-radius: 50%;
-      border-top-color: transparent;
-      transform: rotate(-35deg);
+      display: block;
+      object-fit: contain;
+      border-radius: 6px;
     }
 
     .nav {
@@ -430,7 +419,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a class="logo" href="#">
-        <span class="logo-mark" aria-hidden="true"></span>
+        <img class="logo-mark" src="https://jiawanlong.github.io/imgs/logo.svg" alt="" width="28" height="28">
         Cesium Skills
       </a>
       <nav class="nav">
